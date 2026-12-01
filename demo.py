@@ -14,6 +14,11 @@ from alignment import read_fasta, smith_waterman
 from prepare_data import GENES
 
 ROOT = Path(__file__).resolve().parent
+SPECIES_NAMES = {
+    'chimpanzee': 'Pan troglodytes',
+    'mouse': 'Mus musculus',
+    'cat': 'Felis catus',
+}
 
 
 def peak_rss_mib():
@@ -29,7 +34,8 @@ def main():
     parser.add_argument('--plots', action='store_true', help='Also save PNG and PDF figures.')
     parser.add_argument('--window', type=int)
     parser.add_argument('--windows', type=int, default=3)
-    parser.add_argument('--output', type=Path, default=ROOT / 'results')
+    parser.add_argument('--species', choices=SPECIES_NAMES, help='Compare human with one species.')
+    parser.add_argument('--output', type=Path)
     parser.add_argument('--query', help='Align a custom DNA sequence with --target.')
     parser.add_argument('--target')
     args = parser.parse_args()
@@ -40,6 +46,8 @@ def main():
         return
     if (args.window is not None and args.window < 1) or args.windows < 1:
         parser.error('Window size and count must be positive')
+    if args.output is None:
+        args.output = ROOT / 'runs' / args.species if args.species else ROOT / 'results'
     args.output.mkdir(parents=True, exist_ok=True)
     if args.package:
         if not args.gene or args.data_dir is not None:
@@ -64,6 +72,13 @@ def main():
     required = args.window * args.windows
     if required > min(len(sequence) for _, sequence in records):
         parser.error('Requested windows exceed the shortest selected CDS')
+    selected_indices = [
+        i for i in range(1, len(records))
+        if args.species is None or metadata[i]['species'] == SPECIES_NAMES[args.species]
+    ]
+    if not selected_indices:
+        parser.error('The selected comparison species is missing from the dataset')
+    selected_cds_bases = sum(len(records[i][1]) for i in [0, *selected_indices])
     started = time.perf_counter()
     rows, alignments = [], []
     rng = random.Random(691)
@@ -75,6 +90,9 @@ def main():
             target = records[species_index][1][start:start + args.window]
             shuffled = list(target)
             rng.shuffle(shuffled)
+            # Keep each control identical to its counterpart in the full pilot.
+            if species_index not in selected_indices:
+                continue
             for condition, sequence in [('real', target), ('shuffled', ''.join(shuffled))]:
                 tick = time.perf_counter()
                 result = smith_waterman(query, sequence)
@@ -87,13 +105,14 @@ def main():
                 row['normalized_score'] = result['score'] / (2 * min(len(query), len(sequence)))
                 rows.append(row)
                 alignments.append(dict(**row, aligned_query=result['aligned_query'], aligned_target=result['aligned_target']))
-                print(f"{condition:8} window {index+1}  {row['species']:17} score {result['score']:4}  identity {result['percent_identity']:5.1f}%  {elapsed:.3f}s", flush=True)
+                if args.species is None:
+                    print(f"{condition:8} window {index+1}  {row['species']:17} score {result['score']:4}  identity {result['percent_identity']:5.1f}%  {elapsed:.3f}s", flush=True)
     benchmark = dict(platform=platform.platform(), python=sys.version.split()[0],
         scoring=dict(match=2, mismatch=-1, gap=-2, ambiguous_N='mismatch'),
         window_length=args.window, windows_per_species=args.windows, comparisons=len(rows),
         real_comparisons=sum(r['condition'] == 'real' for r in rows),
-        selected_sequences=len(records), selected_cds_bases=sum(len(s) for _, s in records),
-        unique_real_input_bases=len(records) * required,
+        selected_sequences=1 + len(selected_indices), selected_cds_bases=selected_cds_bases,
+        unique_real_input_bases=(1 + len(selected_indices)) * required,
         pairwise_input_bases=sum(r['query_length'] + r['target_length'] for r in rows),
         dp_cells_total=sum(r['dp_cells'] for r in rows),
         alignment_runtime_seconds=sum(r['runtime_seconds'] for r in rows),
@@ -113,10 +132,18 @@ def main():
     source = manifest.get('source_package_name') or manifest.get('source_url')
     print(f"Source: {source or 'bundled NCBI snapshot'}")
     print("\nSelected transcripts and full coding sequence lengths")
-    for entry in metadata:
+    for i in [0, *selected_indices]:
+        entry = metadata[i]
         print(f"  {entry['species']:18} {entry['accession']:16} {entry['cds_length']:>6,} bases")
+    if args.species:
+        print("\nWindow   Real score  Shuffled score  Identity  Human coverage")
+        for real, shuffled in zip(rows[::2], rows[1::2]):
+            print(f"{real['window']:>6} {real['score']:>12} {shuffled['score']:>15}"
+                  f" {real['percent_identity']:>8.1f}% {real['query_coverage']:>14.1f}%")
+        print("The summary below averages the results across the sampled windows.")
     print("\nHuman vs.          Real score  Shuffled score  Identity  Human coverage")
-    for entry in metadata[1:]:
+    for i in selected_indices:
+        entry = metadata[i]
         species = entry['species']
         real = [row for row in rows if row['species'] == species and row['condition'] == 'real']
         controls = [row for row in rows if row['species'] == species and row['condition'] == 'shuffled']

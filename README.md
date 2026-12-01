@@ -70,6 +70,18 @@ Start with a hand-checkable example. The best local match is `ACGT`, giving a sc
 python demo.py --query TTACGTAA --target GGACGTCC
 ```
 
+Run one BRCA1 comparison at a time with the bundled NCBI files.
+
+```bash
+python demo.py --species chimpanzee
+python demo.py --species cat
+python demo.py --species mouse
+```
+
+Human is the reference in each command. The table shows the real and shuffled scores for each window, plus identity and human coverage for the real alignment. The final row averages the windows. Each command writes its results to a separate folder under `runs/`. The three species runs use the same windows and shuffled controls as the full BRCA1 pilot.
+
+To compare all three species in a single run, use `python demo.py --output runs/brca1-all`.
+
 Then run one command per official ZIP. Each command imports the downloaded data and computes new alignments.
 
 ```bash
