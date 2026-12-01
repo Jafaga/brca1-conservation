@@ -32,6 +32,9 @@ def smith_waterman(query, target, match=2, mismatch=-1, gap=-2):
             diagonal = scores[previous + j - 1] + (match if a == b and a != 'N' else mismatch)
             up = scores[previous + j] + gap
             left = scores[row + j - 1] + gap
+            # Diagonal compares one base from each sequence
+            # Up and left introduces a gap 
+            # The zero lets the algorithm start over when continueing would give negative score 
             value = max(0, diagonal, up, left)
             index = row + j
             scores[index] = value
