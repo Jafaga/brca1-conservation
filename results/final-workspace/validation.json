@@ -1,0 +1,24 @@
+{
+  "score_traceback_cases_passed": 506,
+  "checksum_verified_genes": 3,
+  "shuffle_composition_checks": 45,
+  "toy": {
+    "score": 8,
+    "alignment_length": 4,
+    "matches": 4,
+    "mismatches": 0,
+    "gaps": 0,
+    "percent_identity": 100.0,
+    "query_coverage": 50.0,
+    "target_coverage": 50.0,
+    "query_start": 2,
+    "query_end": 6,
+    "target_start": 2,
+    "target_end": 6,
+    "aligned_query": "ACGT",
+    "aligned_target": "ACGT",
+    "dp_cells": 64,
+    "dp_buffer_bytes": 405
+  },
+  "full_tracebacks_verified": 36
+}
