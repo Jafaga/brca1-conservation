@@ -1,0 +1,297 @@
+{
+  "environment": {
+    "location": "ChatGPT Linux workspace (not KOA)",
+    "cpu": "Intel Xeon Platinum 8573C",
+    "logical_cpus_available": 9,
+    "python": "3.12.16"
+  },
+  "full_run": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "workers": 8,
+    "genes": [
+      "BRCA1",
+      "TP53"
+    ],
+    "prefix_limit": null,
+    "shuffles": 5,
+    "seed": 691,
+    "comparisons": 36,
+    "dp_cells": 584059896,
+    "pairwise_input_bases": 243270,
+    "wall_seconds": 84.638165501,
+    "summed_alignment_seconds": 578.4498173,
+    "max_pair_dp_buffer_bytes": 157247195
+  },
+  "size_runs": [
+    {
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 1,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 300,
+      "shuffles": 0,
+      "seed": 691,
+      "comparisons": 3,
+      "dp_cells": 270000,
+      "pairwise_input_bases": 1800,
+      "wall_seconds": 0.1529429240000013,
+      "summed_alignment_seconds": 0.1528466369999819,
+      "max_pair_dp_buffer_bytes": 453005
+    },
+    {
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 1,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 0,
+      "seed": 691,
+      "comparisons": 3,
+      "dp_cells": 1080000,
+      "pairwise_input_bases": 3600,
+      "wall_seconds": 0.5239570389999813,
+      "summed_alignment_seconds": 0.5239117279999732,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 1,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 1200,
+      "shuffles": 0,
+      "seed": 691,
+      "comparisons": 3,
+      "dp_cells": 4320000,
+      "pairwise_input_bases": 7200,
+      "wall_seconds": 2.535030168999981,
+      "summed_alignment_seconds": 2.534951160999981,
+      "max_pair_dp_buffer_bytes": 7212005
+    },
+    {
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 1,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 2400,
+      "shuffles": 0,
+      "seed": 691,
+      "comparisons": 3,
+      "dp_cells": 17280000,
+      "pairwise_input_bases": 14400,
+      "wall_seconds": 8.306948789999979,
+      "summed_alignment_seconds": 8.306805440999995,
+      "max_pair_dp_buffer_bytes": 28824005
+    }
+  ],
+  "parallel_runs": [
+    {
+      "repeat": 1,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 1,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 4.9093662889999905,
+      "summed_alignment_seconds": 4.908809049000013,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 1,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 2,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 1.9142901260000258,
+      "summed_alignment_seconds": 3.7695125210001947,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 1,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 4,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 1.067139558000008,
+      "summed_alignment_seconds": 4.041204338999876,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 1,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 8,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 1.2616830789999653,
+      "summed_alignment_seconds": 8.668408041000134,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 2,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 1,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 3.658911063000005,
+      "summed_alignment_seconds": 3.658655604000103,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 2,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 2,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 1.552369715999987,
+      "summed_alignment_seconds": 3.057843000000105,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 2,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 4,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 0.9424222100000179,
+      "summed_alignment_seconds": 3.339010318000078,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 2,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 8,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 0.876767693999966,
+      "summed_alignment_seconds": 5.492257650999932,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 3,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 1,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 3.6877144960000123,
+      "summed_alignment_seconds": 3.6874783310000794,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 3,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 2,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 1.4814882329999932,
+      "summed_alignment_seconds": 2.919561346000137,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 3,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 4,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 1.4059214279999992,
+      "summed_alignment_seconds": 5.063888175999921,
+      "max_pair_dp_buffer_bytes": 1806005
+    },
+    {
+      "repeat": 3,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 8,
+      "genes": [
+        "BRCA1"
+      ],
+      "prefix_limit": 600,
+      "shuffles": 5,
+      "seed": 691,
+      "comparisons": 18,
+      "dp_cells": 6480000,
+      "pairwise_input_bases": 21600,
+      "wall_seconds": 0.9297660290000067,
+      "summed_alignment_seconds": 5.621696993999819,
+      "max_pair_dp_buffer_bytes": 1806005
+    }
+  ]
+}
