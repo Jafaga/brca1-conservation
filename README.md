@@ -45,6 +45,24 @@ squeue -u "$USER"
 
 Add the partition/account options required by your course allocation if necessary. The job runs the full experiment, four input sizes, and three repeats at 1, 2, 4 and 8 workers. Compare identical workloads using median wall time, speedup T1/Tp and efficiency T1/(p*Tp). Wall time includes worker startup and result transfer, but not file export. Results are saved in separate folders under runs/. Do not interpret requested worker counts as measured speedup. KOA results must be collected after the job completes.
 
+## Measured final results
+
+The full BRCA1 and TP53 experiment completed 36 alignments (6 real, 30 shuffled) using 26,997 unique input bases. The recorded Linux workspace run used eight workers and finished in 84.64 seconds (584,059,896 DP cell updates). This was **not** a KOA run.
+
+- [Full-length alignment metrics](results/final-workspace/alignments.csv)
+- [Independent validation](results/final-workspace/validation.json): 506 small-input tests, 36 full-length traceback checks, and all bundled sequence checksums passed.
+- [Measured workspace benchmarks](results/final-workspace/benchmarks.json): size scaling and three parallel repeats per worker count.
+
+Quick start:
+
+```bash
+python3 validate_final.py
+python3 final_experiment.py --workers 8 --output runs/final-full
+bash workspace_benchmark.sh
+```
+
+Run `sbatch koa_benchmark.sh` only after logging into KOA and activating the course environment. KOA benchmark results are not yet available. The local scaling experiment uses shorter prefixes and must not be labeled as a cluster measurement.
+
 ## Set up on your Mac
 
 Open **Terminal** or **Terminal → New Terminal** in VS Code. Run commands from the project folder. If you already have a clone, open that folder and run `git pull --ff-only origin main`. For a new copy, run:
