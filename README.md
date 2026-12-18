@@ -1,67 +1,106 @@
-# Sequence conservation across species
+# How Conserved Is the Same Gene Across Species?
 
-## What this project investigates
+Justine Afaga — ICS 691G: Computational Genomics, University of Hawaiʻi at Mānoa (Fall 2026)
 
-**How conserved is the same protein-coding gene across species?** I am investigating whether human DNA has greater similarity to orthologous sequences from more closely related species. An ortholog is a corresponding gene in different species inherited from a common ancestor.
+## About my project
 
-The program implements **Smith–Waterman local alignment from scratch**. It compares coding DNA sequences (CDS), traces back a highest-scoring matching region, and records alignment score, percent identity, alignment length, mismatches, gaps, coverage, runtime, and memory use.
+I originally got the idea for this project from thinking about ancestry trees and how genetic information is passed down over generations. I wanted to see how similar the same gene could be in different species. An ancestry tree and a sequence alignment are not the same thing, but this question gave me a way to apply what we learned in class to real DNA sequences.
 
-The terminal demo has three examples, **BRCA1, TP53, and BRCA2**. Each uses human, chimpanzee, mouse, and cat sequences from NCBI. The exact transcripts and lengths for each gene are in its manifest. BRCA1 remains the original checkpoint dataset. TP53 and BRCA2 show how the results vary by gene.
+I implemented the Smith–Waterman local alignment algorithm in Python from scratch. My hypothesis was that human BRCA1 and TP53 would have higher alignment scores and percent identity with chimpanzee than with cat or mouse under the same scoring rules. I also look at coverage because a short matching region alone can be misleading.
 
-### Hypothesis and what the results tell us
+## The species and genes I used
 
-Under fixed alignment scoring, a closely related species is expected to show higher similarity to human in corresponding gene sequences. The program provides preliminary evidence about conservation in the selected regions and measures the computational cost of obtaining those results.
+| Human | Chimpanzee | Cat | Mouse |
+| :---: | :---: | :---: | :---: |
+| 👤 | 🐒 | 🐈 | 🐁 |
+| *Homo sapiens* | *Pan troglodytes* | *Felis catus* | *Mus musculus* |
+| Reference | Closely related comparison | Other mammalian comparison | Other mammalian comparison |
 
-Based on the proposal feedback, the analysis uses **specific orthologous genes with documented sequences and lengths**, a manually checkable toy example, and real public data. It measures scores, identity, and coverage. A count of local alignments would be misleading because Smith–Waterman can find local matches even between unrelated inputs.
+I chose BRCA1 because of its role in DNA repair and added TP53, another important tumor suppressor, to see whether the same pattern appeared in a second gene. BRCA2 is also available in the terminal demo, but it is not part of the full-length final experiment.
 
-Interpret a high identity together with coverage and score. A short local match can have high identity while covering little of the input. These similarity measures are descriptive evidence of conservation. Estimating evolutionary distance would require a defined evolutionary model and further analysis.
+The data come from public [NCBI](https://www.ncbi.nlm.nih.gov/) coding sequence records, not from animals I collected samples from. The final biological dataset contains eight coding sequences and 26,997 nucleotides. The exact transcript accessions, lengths and checksums are in the [BRCA1 manifest](data/manifest.json) and [TP53 manifest](data/TP53/manifest.json). The [BRCA2 manifest](data/BRCA2/manifest.json) documents the extra demo dataset.
 
-### Connection to distance-based phylogeny
+## How the experiment works
 
-The project uses the first two steps from lecture. It starts with orthologous coding sequences and aligns them to identify matching positions. This pilot compares each species with human using local alignment. A phylogeny extension would align comparable homologous positions across all four species, calculate distances for all six species pairs under a consistent rule, and then use the distance matrix to build a tree. The current alignment scores, identity, and coverage describe the selected windows.
+1. Read the human and target coding DNA sequences from FASTA files.
+2. Fill the Smith–Waterman scoring matrix (match +2, mismatch −1, gap −2).
+3. Trace back from the highest-scoring cell to recover the local alignment.
+4. Record the alignment score, identity, coverage, matches, mismatches and gaps.
+5. Shuffle the target bases while keeping their composition the same, then compare the original and shuffled scores.
 
-### Current scope
+The algorithm takes O(mn) time and O(mn) space for sequences of lengths m and n because my implementation stores the scoring and traceback matrices. I used compact arrays to reduce memory usage. See [alignment.py](alignment.py) and the [methods notes](docs/METHODS.md) for details.
 
-Each selected gene has three non-overlapping pieces per species. The program runs nine real comparisons and nine composition-preserving shuffled controls. The piece length is the smaller of 600 bases and one third of the shortest selected CDS. The terminal reports that length for each run. This keeps a live demonstration manageable while ensuring all species contribute complete pieces.
+## Quick start
 
-Same-offset pieces may shift out of correspondence after insertions or deletions. Windows within one gene are not independent biological replicates. One shuffle per piece gives a preliminary control. Full-length comparisons, broader ortholog and gene sampling, and HPC benchmarking are the next steps toward the planned large-scale analysis.
-
-## Final report experiments
-
-The original demo is unchanged. The expanded experiment uses complete BRCA1 and TP53 coding sequences, human as reference, and five composition-preserving shuffled controls per target (36 alignments total). It checks sequence SHA256 hashes against the manifests.
+Python 3.10 or newer is recommended. The basic demo uses the Python standard library and the bundled data, so there is no need to download new sequences first.
 
 ```bash
-python3 final_experiment.py --workers 1 --output runs/final-full
+git clone https://github.com/Jafaga/brca1-conservation.git
+cd brca1-conservation
+python3 demo.py --query TTACGTAA --target GGACGTCC
+python3 demo.py --species chimpanzee
+python3 demo.py --species cat
+python3 demo.py --species mouse
 ```
 
-BRCA2 is longer than the original traceback memory cap permits; use it only for a clearly labeled prefix experiment, e.g. `python3 final_experiment.py --genes BRCA2 --limit 6000 --output runs/brca2-prefix`.
+The toy example should find ACGT with a score of 8. The species demos use short windows so they can run during a presentation.
 
-On KOA, clone or pull this repository, activate your course Python environment, then submit:
+## From my checkpoint to the final experiment
+
+I started with three 600-base BRCA1 windows. Based on feedback, I moved away from counting local matches and focused on scores, percent identity and coverage. For the final report, I used complete BRCA1 and TP53 coding sequences, five shuffled controls per comparison, and repeated performance tests.
+
+Here is a figure from my original BRCA1 checkpoint:
+
+![Preliminary BRCA1 conservation across the selected mammals](results/conservation.png)
+
+The final experiment supported my hypothesis for both genes. Chimpanzee had the highest identity and alignment score among the comparisons. The final paper discusses the detailed findings and limitations.
+
+## Running on KOA
+
+I ran the final benchmark on the university's KOA HPC cluster using Slurm. The job completed successfully in 55 minutes and 25 seconds with eight allocated CPUs. It included 17 experimental runs, with tests at different sequence lengths and worker counts.
+
+To reproduce it, transfer this repository to KOA, activate the appropriate Python environment and run:
 
 ```bash
 sbatch koa_benchmark.sh
 squeue -u "$USER"
 ```
 
-Add the partition/account options required by your course allocation if necessary. The job runs the full experiment, four input sizes, and three repeats at 1, 2, 4 and 8 workers. Compare identical workloads using median wall time, speedup T1/Tp and efficiency T1/(p*Tp). Wall time includes worker startup and result transfer, but not file export. Results are saved in separate folders under runs/. Do not interpret requested worker counts as measured speedup. KOA results must be collected after the job completes.
+Use your own course account/partition settings if needed. If Git is unavailable on KOA, clone on your local computer and transfer the project with SCP. Results are written to runs/. The original workspace benchmarks in this repository are separate from the KOA experiment; they should not be presented as cluster timings.
 
-## Measured final results
-
-The full BRCA1 and TP53 experiment completed 36 alignments (6 real, 30 shuffled) using 26,997 unique input bases. The recorded Linux workspace run used eight workers and finished in 84.64 seconds (584,059,896 DP cell updates). This was **not** a KOA run.
-
-- [Full-length alignment metrics](results/final-workspace/alignments.csv)
-- [Independent validation](results/final-workspace/validation.json): 506 small-input tests, 36 full-length traceback checks, and all bundled sequence checksums passed.
-- [Measured workspace benchmarks](results/final-workspace/benchmarks.json): size scaling and three parallel repeats per worker count.
-
-Quick start:
+The full-length experiment can also be run locally (it takes substantially longer than the demo):
 
 ```bash
-python3 validate_final.py
 python3 final_experiment.py --workers 8 --output runs/final-full
-bash workspace_benchmark.sh
 ```
 
-Run `sbatch koa_benchmark.sh` only after logging into KOA and activating the course environment. KOA benchmark results are not yet available. The local scaling experiment uses shorter prefixes and must not be labeled as a cluster measurement.
+BRCA2 exceeds the full traceback memory cap for the selected sequences; for a prefix-only comparison use:
+
+```bash
+python3 final_experiment.py --genes BRCA2 --limit 6000 --output runs/brca2-prefix
+```
+
+## Project files
+
+| File or folder | Purpose |
+| --- | --- |
+| [alignment.py](alignment.py) | My Smith–Waterman implementation |
+| [demo.py](demo.py) | Short terminal examples |
+| [prepare_data.py](prepare_data.py) | Prepare NCBI sequence data |
+| [data/](data/) | Bundled FASTA files and source manifests |
+| [final_experiment.py](final_experiment.py) | Full CDS and shuffled comparisons |
+| [koa_benchmark.sh](koa_benchmark.sh) | Slurm benchmark script |
+| [validate_final.py](validate_final.py) | Independent validation checks |
+| [results/](results/) | Earlier measured outputs and figures |
+| [docs/METHODS.md](docs/METHODS.md) | Technical notes and references |
+
+To check the implementation, run `python3 validate_final.py`. Earlier validation recorded 506 small-input score and traceback checks and 36 full-length traceback checks. See the [validation record](results/final-workspace/validation.json).
+
+## What I learned
+
+This project helped me understand why dynamic programming is useful in computational genomics and why sequence length matters so much for runtime. Parallel workers help with independent alignments, but the underlying per-pair algorithm is still quadratic. The completed benchmark did not reach the original goal of one million alignments; repeated matrix-cell updates are not the same as independent sequence comparisons.
+
+I also learned that sequence similarity is not the same thing as reconstructing an evolutionary tree. A future extension could calculate distances for all species pairs and apply the phylogenetic methods we covered in class.
 
 ## Set up on your Mac
 
@@ -79,7 +118,7 @@ source .venv/bin/activate
 python --version
 ```
 
-The terminal alignment and summaries use the Python standard library. For optional PNG/PDF plots or the validation tests, install dependencies with `python -m pip install -r requirements.txt`.
+The terminal alignment and summaries use the Python standard library. Create the environment first with `python3 -m venv .venv` if needed. For optional PNG/PDF plots or the validation tests, install dependencies with `python -m pip install -r requirements.txt`.
 
 ## Download official NCBI files
 
@@ -143,6 +182,6 @@ Each row averages the three real windows for one comparison to human and include
 | `input/manifest.json` | Package name, accessions, lengths, and checksums for an imported ZIP |
 | `input/source_package.zip` | A copy of the official ZIP used for the run |
 
-Add `--plots` to a run to save PNG and PDF figures. See [Methods and reproducibility](docs/METHODS.md) for the scoring recurrence, transcript selection, and scaling discussion. The original BRCA1 [conservation figure](results/conservation.png) and [benchmark measurements](results/benchmark.json) are included.
+Add `--plots` to a run to save PNG and PDF figures. See [Methods and reproducibility](docs/METHODS.md) for the scoring recurrence, transcript selection, and scaling discussion. The original BRCA1 [conservation figure](results/conservation.png) and [benchmark measurements](results/benchmark.json) are included for comparison with the final experiments.
 
 *I used AI tools, including ChatGPT, to help me plan the project, think through the approach, and format the project materials.*
