@@ -12,9 +12,11 @@ I implemented the Smith–Waterman local alignment algorithm in Python from scra
 
 | Human | Chimpanzee | Cat | Mouse |
 | :---: | :---: | :---: | :---: |
-| 👤 | 🐒 | 🐈 | 🐁 |
+| Reference DNA | <img src="https://upload.wikimedia.org/wikipedia/commons/6/68/A_chimpanzee_%28Pan_troglodytes%29.jpg" width="130" alt="Chimpanzee"> | <img src="https://upload.wikimedia.org/wikipedia/commons/0/02/Domestic_Cat.jpg" width="130" alt="Domestic cat"> | <img src="https://upload.wikimedia.org/wikipedia/commons/a/ab/House_mouse.jpg" width="130" alt="House mouse"> |
 | *Homo sapiens* | *Pan troglodytes* | *Felis catus* | *Mus musculus* |
 | Reference | Closely related comparison | Other mammalian comparison | Other mammalian comparison |
+
+*Species photos are illustrative, not photographs of the individuals sequenced: [chimpanzee — Vasil Vyagov, public domain](https://commons.wikimedia.org/wiki/File:A_chimpanzee_(Pan_troglodytes).jpg); [cat — Halved sandwich, public domain](https://commons.wikimedia.org/wiki/File:Domestic_Cat.jpg); [mouse — NIH, public domain](https://commons.wikimedia.org/wiki/File:House_mouse.jpg).*
 
 I chose BRCA1 because of its role in DNA repair and added TP53, another important tumor suppressor, to see whether the same pattern appeared in a second gene. BRCA2 is also available in the terminal demo, but it is not part of the full-length final experiment.
 
@@ -53,11 +55,15 @@ Here is a figure from my original BRCA1 checkpoint:
 
 ![Preliminary BRCA1 conservation across the selected mammals](results/conservation.png)
 
+![Checkpoint runtime and memory benchmark](results/benchmark.png)
+
+The second figure shows the preliminary runtime and memory measurements. For the final report I extended this to full-length alignments and actual KOA scaling tests.
+
 The final experiment supported my hypothesis for both genes. Chimpanzee had the highest identity and alignment score among the comparisons. The final paper discusses the detailed findings and limitations.
 
 ## Running on KOA
 
-I ran the final benchmark on the university's KOA HPC cluster using Slurm. The job completed successfully in 55 minutes and 25 seconds with eight allocated CPUs. It included 17 experimental runs, with tests at different sequence lengths and worker counts.
+I ran the final benchmark on the university's KOA HPC cluster using Slurm. The job completed successfully in 55 minutes and 25 seconds with eight allocated CPUs. It included 17 experimental runs, with tests at different sequence lengths and worker counts. The report includes the measured runtime-versus-length and parallel speedup graphs; the eight-worker median speedup was approximately 6.06× over one worker.
 
 To reproduce it, transfer this repository to KOA, activate the appropriate Python environment and run:
 
